@@ -1,0 +1,28 @@
+# Traefik (součást k3s) na portu 80 uzlu
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: home-automation-ingress
+  namespace: home-automation
+spec:
+  rules:
+  - host: <Z2M_HOST>
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: zigbee2mqtt-ui
+            port:
+              number: 8080
+  - host: <HA_HOST>
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: home-assistant-svc
+            port:
+              number: 8123

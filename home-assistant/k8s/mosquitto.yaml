@@ -1,0 +1,64 @@
+# MQTT broker pro zigbee2mqtt a Home Assistant
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mqtt-config
+  namespace: home-automation
+data:
+  mosquitto.conf: |
+    # mosquitto 2.x bez "listener" poslouchá jen na localhostu
+    listener 1883
+    allow_anonymous true
+    persistence true
+    persistence_location /mosquitto/data/
+    log_dest stdout
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: home-automation
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      containers:
+      - name: mosquitto
+        image: eclipse-mosquitto:<MOSQUITTO_VERSION>
+        imagePullPolicy: IfNotPresent   # upgrade jen ručním pullem
+        ports:
+        - containerPort: 1883
+        volumeMounts:
+        - mountPath: /mosquitto/config/mosquitto.conf
+          name: mqtt-config
+          subPath: mosquitto.conf
+        - mountPath: /mosquitto/data
+          name: mqtt-data
+      volumes:
+      - name: mqtt-config
+        configMap:
+          name: mqtt-config
+      - name: mqtt-data
+        hostPath:
+          path: <MOSQUITTO_DATA_DIR>
+          type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: home-automation
+spec:
+  selector:
+    app: mosquitto
+  ports:
+  - port: 1883
+    targetPort: 1883

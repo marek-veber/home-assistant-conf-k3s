@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-assistant
+  namespace: home-automation
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # hostNetwork: dva pody by se praly o port 8123
+  selector:
+    matchLabels:
+      app: home-assistant
+  template:
+    metadata:
+      labels:
+        app: home-assistant
+    spec:
+      hostNetwork: true                  # mDNS/SSDP hledání zařízení v LAN
+      dnsPolicy: ClusterFirstWithHostNet # jinak nejde resolvovat "mosquitto"
+      containers:
+      - name: home-assistant
+        image: ghcr.io/home-assistant/home-assistant:<HA_VERSION>
+        imagePullPolicy: IfNotPresent   # upgrade jen ručním pullem
+        env:
+        - name: TZ
+          value: Europe/Prague
+        ports:
+        - containerPort: 8123
+        volumeMounts:
+        - mountPath: /config
+          name: ha-config
+      volumes:
+      - name: ha-config
+        hostPath:
+          path: <HA_CONFIG_DIR>
+          type: DirectoryOrCreate
+---
+# s hostNetwork je endpointem IP uzlu:8123, Service slouží pro Ingress
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-assistant-svc
+  namespace: home-automation
+spec:
+  selector:
+    app: home-assistant
+  ports:
+  - port: 8123
+    targetPort: 8123

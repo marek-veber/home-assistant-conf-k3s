@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zigbee2mqtt
+  namespace: home-automation
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # USB dongle smí držet jen jeden pod
+  selector:
+    matchLabels:
+      app: zigbee2mqtt
+  template:
+    metadata:
+      labels:
+        app: zigbee2mqtt
+    spec:
+      containers:
+      - name: zigbee2mqtt
+        image: koenkk/zigbee2mqtt:<Z2M_VERSION>
+        imagePullPolicy: IfNotPresent   # upgrade jen ručním pullem
+        securityContext:
+          privileged: true
+        env:
+        - name: TZ
+          value: Europe/Prague
+        # přebíjí hodnoty z configuration.yaml
+        - name: ZIGBEE2MQTT_CONFIG_MQTT_SERVER
+          value: mqtt://mosquitto:1883
+        - name: ZIGBEE2MQTT_CONFIG_SERIAL_PORT
+          value: /dev/ttyUSB0
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - mountPath: /app/data
+          name: z2m-data
+        - mountPath: /dev/ttyUSB0
+          name: usb-device
+      volumes:
+      - name: z2m-data
+        hostPath:
+          path: <Z2M_DATA_DIR>
+          type: Directory
+      - name: usb-device
+        hostPath:
+          path: /dev/serial/by-id/<ZIGBEE_USB_ID>
+          type: CharDevice
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zigbee2mqtt-ui
+  namespace: home-automation
+spec:
+  selector:
+    app: zigbee2mqtt
+  ports:
+  - port: 8080
+    targetPort: 8080
