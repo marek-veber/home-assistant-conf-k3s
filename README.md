@@ -37,7 +37,7 @@ Dosadí je a nasadí [`home-assistant/install.sh`](home-assistant/install.sh)
 (jako root, z checkoutu repa):
 
 ```bash
-./home-assistant/install.sh
+HA_HOST=ha.jindra Z2M_HOST=z2m.jindra ZIGBEE_USB_ID=$(cd /dev/serial/by-id/;ls usb-Silicon_Labs_*-if00-port0) ./home-assistant/install.sh
 kubectl -n home-automation get pods -w     # 3 pody Running
 ```
 
