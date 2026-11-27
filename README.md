@@ -34,9 +34,14 @@ Hláška `Host iptables-save/iptables-restore tools not found` nevadí.
 
 Manifesty v `home-assistant/k8s/` jsou šablony s placeholdery `<NAZEV>`.
 Dosadí je a nasadí [`home-assistant/install.sh`](home-assistant/install.sh)
-(jako root, z checkoutu repa):
+(jako root):
 
 ```bash
+# repozitář
+git clone https://github.com/marek-veber/home-assistant-conf-k3s.git /opt/home-assistant-conf
+cd /opt/home-assistant-conf
+
+# nasazení
 HA_HOST=ha.jindra Z2M_HOST=z2m.jindra ZIGBEE_USB_ID=$(cd /dev/serial/by-id/;ls usb-Silicon_Labs_*-if00-port0) ./home-assistant/install.sh
 kubectl -n home-automation get pods -w     # 3 pody Running
 ```
@@ -85,9 +90,12 @@ Hotovo. Manifesty: /opt/k8s-ha, sledovat: kubectl -n home-automation get pods -w
 
 ## 4. zigbee2mqtt
 
-MQTT server, sériový port a web frontend (port 8080) nastavuje manifest
-(env `ZIGBEE2MQTT_CONFIG_*`). Typ adaptéru se bere z `configuration.yaml`
-(`serial: adapter:`).
+MQTT server, sériový port, typ adaptéru (`zstack`), integraci s HA a web
+frontend (port 8080, adresa `https://<Z2M_HOST>/`) nastavuje manifest
+(env `ZIGBEE2MQTT_CONFIG_*`).
+Jiný dongle: upravit `ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER` v
+`home-assistant/k8s/zigbee2mqtt.yaml` (`zstack` pro TI CC2652/CC1352,
+`ember` pro Silabs EFR32).
 
 U prázdného datového adresáře z2m při prvním startu nabídne onboarding na
 `http://z2m.jindra/`. Web UI je bez hesla, případně nastavit
@@ -97,15 +105,14 @@ V onboardingu:
 
 - **Devices found:** `/dev/ttyUSB0` (dongle připojený manifestem;
   `/dev/ttyS*` jsou sériové porty desky, `undefined`/`unknown` je normální).
-- **Serial → adapter** podle čipu donglu: `zstack` (TI CC2652/CC1352, např.
-  Sonoff ZBDongle-P), `ember` (Silabs EFR32, např. Sonoff ZBDongle-E).
-  CP2102 je jen USB převodník - čip určí štítek, nebo hodnota
-  `serial: adapter:` z `configuration.yaml` z2m na jiném serveru se stejným
-  donglem.
+- **Serial → adapter:** `zstack` (jako v manifestu).
 - **Network:** pro novou síť nechat vygenerované hodnoty. Pro existující
   síť zapnout **Restore mode** a použít původní `configuration.yaml` a
   `coordinator_backup.json`, jinak je nutné zařízení znovu spárovat.
 - **Closest WiFi Channel:** nepovinné, pomůže zvolit Zigbee kanál mimo Wi-Fi.
+
+Po dokončení onboarding přesměruje na `localhost:8080` - ručně otevřít
+`https://z2m.jindra/`.
 
 ## 5. Home Assistant
 

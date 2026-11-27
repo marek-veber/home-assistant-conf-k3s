@@ -29,10 +29,16 @@ spec:
           value: mqtt://mosquitto:1883
         - name: ZIGBEE2MQTT_CONFIG_SERIAL_PORT
           value: /dev/ttyUSB0
+        - name: ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER
+          value: zstack                 # náš dongle (TI CC2652)
+        - name: ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED
+          value: "true"                 # MQTT discovery pro HA
         - name: ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED
           value: "true"
         - name: ZIGBEE2MQTT_CONFIG_FRONTEND_PORT
           value: "8080"
+        - name: ZIGBEE2MQTT_CONFIG_FRONTEND_URL
+          value: https://<Z2M_HOST>/    # adresa přes Ingress (odkazy z HA, přesměrování)
         ports:
         - containerPort: 8080
         volumeMounts:
