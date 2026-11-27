@@ -29,6 +29,10 @@ spec:
           value: mqtt://mosquitto:1883
         - name: ZIGBEE2MQTT_CONFIG_SERIAL_PORT
           value: /dev/ttyUSB0
+        - name: ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED
+          value: "true"
+        - name: ZIGBEE2MQTT_CONFIG_FRONTEND_PORT
+          value: "8080"
         ports:
         - containerPort: 8080
         volumeMounts:

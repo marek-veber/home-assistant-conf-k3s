@@ -6,8 +6,8 @@ Mosquitto v namespace `home-automation`.
 | Komponenta | Manifest | Přístup |
 |---|---|---|
 | Mosquitto (MQTT) | [`home-assistant/k8s/mosquitto.yaml`](home-assistant/k8s/mosquitto.yaml) | v clusteru `mosquitto:1883` |
-| zigbee2mqtt | [`home-assistant/k8s/zigbee2mqtt.yaml`](home-assistant/k8s/zigbee2mqtt.yaml) | `http://z2m.adam/` (Ingress) |
-| Home Assistant | [`home-assistant/k8s/home-assistant.yaml`](home-assistant/k8s/home-assistant.yaml) | `http://<uzel>:8123/`, `http://ha.adam/` (Ingress) |
+| zigbee2mqtt | [`home-assistant/k8s/zigbee2mqtt.yaml`](home-assistant/k8s/zigbee2mqtt.yaml) | `http://z2m.jindra/` (Ingress) |
+| Home Assistant | [`home-assistant/k8s/home-assistant.yaml`](home-assistant/k8s/home-assistant.yaml) | `http://<uzel>:8123/`, `http://ha.jindra/` (Ingress) |
 | Ingress (Traefik z k3s) | [`home-assistant/k8s/ingress.yaml`](home-assistant/k8s/ingress.yaml) | port 80 uzlu |
 
 ## 1. Hostname
@@ -52,7 +52,7 @@ upravit na začátku skriptu nebo předat proměnnou prostředí
 | `Z2M_DATA_DIR` | `/opt/z2m/data` | data z2m (`configuration.yaml`, síťový klíč Zigbee) |
 | `MOSQUITTO_DATA_DIR` | `/opt/mosquitto/data` | persistence brokeru |
 | `ZIGBEE_USB_ID` | `usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0` | dongle v `/dev/serial/by-id/`, na všech našich serverech stejný |
-| `HA_HOST`, `Z2M_HOST` | `ha.adam`, `z2m.adam` | jména pro Ingress |
+| `HA_HOST`, `Z2M_HOST` | `ha.jindra`, `z2m.jindra` | jména pro Ingress |
 
 Skript zkontroluje dongle, založí datové adresáře a dosazené manifesty
 uloží do `/opt/k8s-ha`, odkud je aplikuje. Existující data v adresářích
@@ -85,20 +85,27 @@ Hotovo. Manifesty: /opt/k8s-ha, sledovat: kubectl -n home-automation get pods -w
 
 ## 4. zigbee2mqtt
 
-MQTT server a sériový port nastavuje manifest (env `ZIGBEE2MQTT_CONFIG_*`).
-Typ adaptéru se bere z `configuration.yaml` (`serial: adapter:`), případně
-ho z2m detekuje sám. Ve `/opt/z2m/data/configuration.yaml` musí být zapnutý
-frontend, jinak `z2m.adam` nefunguje:
-
-```yaml
-frontend:
-  enabled: true
-  port: 8080
-```
+MQTT server, sériový port a web frontend (port 8080) nastavuje manifest
+(env `ZIGBEE2MQTT_CONFIG_*`). Typ adaptéru se bere z `configuration.yaml`
+(`serial: adapter:`).
 
 U prázdného datového adresáře z2m při prvním startu nabídne onboarding na
-`http://z2m.adam/`. Web UI je bez hesla, případně nastavit
+`http://z2m.jindra/`. Web UI je bez hesla, případně nastavit
 `frontend: auth_token:`.
+
+V onboardingu:
+
+- **Devices found:** `/dev/ttyUSB0` (dongle připojený manifestem;
+  `/dev/ttyS*` jsou sériové porty desky, `undefined`/`unknown` je normální).
+- **Serial → adapter** podle čipu donglu: `zstack` (TI CC2652/CC1352, např.
+  Sonoff ZBDongle-P), `ember` (Silabs EFR32, např. Sonoff ZBDongle-E).
+  CP2102 je jen USB převodník - čip určí štítek, nebo hodnota
+  `serial: adapter:` z `configuration.yaml` z2m na jiném serveru se stejným
+  donglem.
+- **Network:** pro novou síť nechat vygenerované hodnoty. Pro existující
+  síť zapnout **Restore mode** a použít původní `configuration.yaml` a
+  `coordinator_backup.json`, jinak je nutné zařízení znovu spárovat.
+- **Closest WiFi Channel:** nepovinné, pomůže zvolit Zigbee kanál mimo Wi-Fi.
 
 ## 5. Home Assistant
 
@@ -118,7 +125,7 @@ MQTT integrace (Nastavení → Zařízení a služby → MQTT): broker
 `mosquitto.home-automation.svc.cluster.local`, port `1883`, bez hesla.
 Zařízení ze z2m se pak objeví samy.
 
-`ha.adam` a `z2m.adam` musí klientům ukazovat na IP uzlu (lokální DNS nebo
+`ha.jindra` a `z2m.jindra` musí klientům ukazovat na IP uzlu (lokální DNS nebo
 `/etc/hosts`).
 
 ## 6. Zálohy

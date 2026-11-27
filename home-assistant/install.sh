@@ -20,8 +20,8 @@ MOSQUITTO_DATA_DIR="${MOSQUITTO_DATA_DIR:-/opt/mosquitto/data}"
 # Zigbee dongle - na všech našich serverech stejný (ls -l /dev/serial/by-id/)
 ZIGBEE_USB_ID="${ZIGBEE_USB_ID:-usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0}"
 
-HA_HOST="${HA_HOST:-ha.adam}"     # jména pro Ingress (Traefik, port 80)
-Z2M_HOST="${Z2M_HOST:-z2m.adam}"
+HA_HOST="${HA_HOST:-ha.jindra}"     # jména pro Ingress (Traefik, port 80)
+Z2M_HOST="${Z2M_HOST:-z2m.jindra}"
 
 RENDER_DIR="${RENDER_DIR:-/opt/k8s-ha}"        # kam uložit dosazené manifesty
 # -----------------------------------------------------------------------------
